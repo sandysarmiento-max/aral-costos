@@ -69,9 +69,9 @@
   retry.addEventListener('click',check);
   window.addEventListener('offline',()=>lock('Sin conexión. Tu información sigue guardada.'));
   window.addEventListener('online',check);
-  function recheck(){if(session && !document.hidden){lock('Verificando tu membresía…');check();}}
+  function recheck(){if(session && !document.hidden)check();}
   document.addEventListener('visibilitychange',recheck);
   window.addEventListener('pageshow',e=>{if(e.persisted)recheck();});
-  setInterval(()=>{if(session){if(Date.now()-lastCheck>=60000)lock('Verificando tu membresía…');check();}},60000);
+  setInterval(()=>{if(session)check();},60000);
   lock('Inicia sesión con tu cuenta de Studio Sareschi.');
 })();
