@@ -346,9 +346,10 @@ html:not(.costalia-authorized) .phone-container {visibility:hidden!important;poi
 #costalia-access h1{font-size:28px;margin:0 0 10px;color:#326b69}#costalia-access p{font-size:14px;line-height:1.5;margin:10px 0}
 #costalia-access label{display:block;font-size:13px;margin:12px 0 4px}#costalia-access input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cfc3bc;border-radius:8px;font-size:16px;color:#4a3e3d;background:white}
 #costalia-access button{width:100%;padding:10px;margin-top:12px;border:0;border-radius:8px;background:#326b69;color:white;cursor:pointer;font-size:14px}#costalia-access button:disabled{opacity:.6}
+#costalia-access .access-password-wrap{position:relative}#costalia-access .access-password-wrap input{padding-right:46px}#costalia-access #access-toggle-password{position:absolute;right:3px;top:2px;bottom:2px;width:40px;margin:0;padding:0;background:transparent;color:#326b69;display:grid;place-items:center}
 #costalia-logout{border:0;background:transparent;color:inherit;cursor:pointer;font-size:18px;padding:4px}
 </style>
-<section id="costalia-access" aria-label="Acceso a Costalia"><div class="access-card"><h1>Costalia</h1><p>Costos y precios para tu negocio</p><p id="costalia-access-message" role="status" aria-live="polite">Verificando acceso…</p><form id="costalia-login"><label for="access-email">Correo electrónico</label><input id="access-email" name="email" type="email" autocomplete="username" required><label for="access-password">Contraseña</label><input id="access-password" name="password" type="password" autocomplete="current-password" required><button type="submit">Ingresar</button></form><button id="costalia-retry" hidden>Volver a verificar</button><button id="costalia-exit" hidden>Cerrar sesión</button><noscript>Activa JavaScript para utilizar Costalia.</noscript></div></section>
+<section id="costalia-access" aria-label="Acceso a Costalia"><div class="access-card"><h1>Costalia</h1><p>Costos y precios para tu negocio</p><p id="costalia-access-message" role="status" aria-live="polite">Verificando acceso…</p><form id="costalia-login"><label for="access-email">Correo electrónico</label><input id="access-email" name="email" type="email" autocomplete="username" required><label for="access-password">Contraseña</label><div class="access-password-wrap"><input id="access-password" name="password" type="password" autocomplete="current-password" required><button type="button" id="access-toggle-password" aria-label="Mostrar contraseña" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path id="access-eye-slash" d="M3 3l18 18" hidden/></svg></button></div><button type="submit">Ingresar</button></form><button id="costalia-retry" hidden>Volver a verificar</button><button id="costalia-exit" hidden>Cerrar sesión</button><noscript>Activa JavaScript para utilizar Costalia.</noscript></div></section>
 
 
 <div class="phone-container" inert>
@@ -733,6 +734,7 @@ html:not(.costalia-authorized) .phone-container {visibility:hidden!important;poi
  .phone-container > .bottom-nav{min-height:58px;}
 }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="./costalia-access.js"></script>
 </body>
 </html>

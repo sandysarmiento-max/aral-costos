@@ -9,6 +9,12 @@
   const retry = document.getElementById('costalia-retry');
   const exit = document.getElementById('costalia-exit');
   const logout = document.getElementById('costalia-logout');
+  const shared = location.pathname.startsWith('/app/aral-costos/');
+  const client = window.supabase?.createClient(API, KEY, {auth:{persistSession:shared,autoRefreshToken:true,detectSessionInUrl:false}});
+  const password = form.elements.password;
+  const toggle = document.getElementById('access-toggle-password');
+  function hidePassword(){password.type='password';toggle.setAttribute('aria-label','Mostrar contraseña');toggle.setAttribute('aria-pressed','false');document.getElementById('access-eye-slash').hidden=true;}
+  toggle.addEventListener('click',()=>{const show=password.type==='password';password.type=show?'text':'password';toggle.setAttribute('aria-label',show?'Ocultar contraseña':'Mostrar contraseña');toggle.setAttribute('aria-pressed',String(show));document.getElementById('access-eye-slash').hidden=!show;});
   let session = null, generation = 0, busy = false, lastCheck = 0;
   function lock(text) {
     document.documentElement.classList.remove('costalia-authorized');
@@ -37,10 +43,10 @@
     if(!navigator.onLine) { lock('Necesitas conexión a internet para verificar tu acceso.'); return; }
     const id = generation; busy = true;
     try {
-      if(session.expires < Date.now()+60000) {
-        const refreshed = await request('/auth/v1/token?grant_type=refresh_token',null,{refresh_token:session.refresh_token});
-        if(id!==generation) return; saveSession(refreshed);
-      }
+      const {data: current,error: sessionError} = await client.auth.getSession();
+      if(id!==generation) return;
+      if(sessionError || !current.session) {session=null;lock('Tu sesión ha vencido. Inicia sesión nuevamente.');return;}
+      session=current.session;
       const user = await request('/auth/v1/user',session.access_token);
       if(id!==generation) return;
       if(!user.id) throw new Error('Usuario no verificado');
@@ -57,14 +63,16 @@
   }
   form.addEventListener('submit',async e=>{
     e.preventDefault(); if(busy) return; const id=++generation; busy=true;
-    const submit=form.querySelector('button'); submit.disabled=true; message.textContent='Verificando tu cuenta…';
+    const submit=form.querySelector('button[type=submit]'); submit.disabled=true; message.textContent='Verificando tu cuenta…';
     try {
-      const data=await request('/auth/v1/token?grant_type=password',null,{email:form.elements.email.value.trim(),password:form.elements.password.value});
-      if(id!==generation) return; saveSession(data); form.reset(); busy=false; lock('Verificando tu membresía…'); await check();
+      if(!client) throw new Error('No se cargó el servicio de acceso');
+      const {data,error}=await client.auth.signInWithPassword({email:form.elements.email.value.trim(),password:password.value});
+      if(error||!data.session) throw error||new Error('Sin sesión');
+      if(id!==generation) return; session=data.session; form.reset(); hidePassword(); busy=false; lock('Verificando tu membresía…'); await check();
     } catch(e) { if(id===generation) lock('No se pudo iniciar sesión. Revisa tu correo, contraseña y conexión.'); }
-    finally { if(id===generation) busy=false; submit.disabled=false; form.elements.password.value=''; }
+    finally { if(id===generation) busy=false; submit.disabled=false; password.value=''; hidePassword(); }
   });
-  function signOut(){ generation++; session=null; busy=false; lastCheck=0; form.reset(); lock('Inicia sesión con tu cuenta de Studio Sareschi.'); }
+  async function signOut(){ generation++; session=null; busy=true; lastCheck=0; form.reset(); hidePassword(); lock('Cerrando sesión…'); try{await client?.auth.signOut({scope:'local'});} finally{busy=false;lock('Inicia sesión con tu cuenta de Studio Sareschi.');} }
   exit.addEventListener('click',signOut); logout.addEventListener('click',signOut);
   retry.addEventListener('click',check);
   window.addEventListener('offline',()=>lock('Sin conexión. Tu información sigue guardada.'));
@@ -73,5 +81,9 @@
   document.addEventListener('visibilitychange',recheck);
   window.addEventListener('pageshow',e=>{if(e.persisted)recheck();});
   setInterval(()=>{if(session)check();},60000);
-  lock('Inicia sesión con tu cuenta de Studio Sareschi.');
+  lock('Verificando tu membresía…');
+  if(client){
+    client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){generation++;session=null;busy=false;lock('Inicia sesión con tu cuenta de Studio Sareschi.');}});
+    (async()=>{try{const {data,error}=await client.auth.getSession(); if(error)throw error; if(data.session){session=data.session;await check();}else lock('Inicia sesión con tu cuenta de Studio Sareschi.');}catch(e){lock('No pudimos verificar tu sesión. Inicia sesión nuevamente.');}})();
+  }else lock('No se pudo cargar el servicio de acceso. Recarga la página.');
 })();

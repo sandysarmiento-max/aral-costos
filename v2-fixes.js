@@ -213,7 +213,7 @@
         </div>
         <button class="btn-delete" onclick="eliminarFila(empaquesProducto,${i})">❌</button>
       </div>
-    `).join('') || '<i>Aún no agregas empaques.</i>';
+    `).join('') || '';
   };
 
   calcularPrecio = function calcularPrecioV2() {
