@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aral Costos</title>
+    <title>Costalia</title>
 <meta name="application-name" content="Aral Costos">
 <meta name="apple-mobile-web-app-title" content="Aral Costos">
     <meta name="theme-color" content="#EFC2B8">
-<link rel="manifest" href="./site.webmanifest?v=3">
+<!-- Instalación PWA en pausa hasta validar el control de acceso. -->
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=3">
 <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=3">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3">
@@ -338,14 +338,26 @@
     </style>
 </head>
 <body>
+<style>
+html:not(.costalia-authorized) .phone-container {visibility:hidden!important;pointer-events:none!important}
+#costalia-access[hidden],#costalia-access [hidden]{display:none!important}
+#costalia-access{position:fixed;inset:0;z-index:2147483647;background:#fdfbf7;color:#4a3e3d;display:grid;place-items:center;padding:20px;overflow:auto;font-family:system-ui,sans-serif}
+#costalia-access .access-card{width:min(100%,360px);margin:auto;background:white;padding:24px;border:1px solid #e8ded9;border-radius:16px;box-sizing:border-box}
+#costalia-access h1{font-size:28px;margin:0 0 10px;color:#326b69}#costalia-access p{font-size:14px;line-height:1.5;margin:10px 0}
+#costalia-access label{display:block;font-size:13px;margin:12px 0 4px}#costalia-access input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cfc3bc;border-radius:8px;font-size:16px;color:#4a3e3d;background:white}
+#costalia-access button{width:100%;padding:10px;margin-top:12px;border:0;border-radius:8px;background:#326b69;color:white;cursor:pointer;font-size:14px}#costalia-access button:disabled{opacity:.6}
+#costalia-logout{border:0;background:transparent;color:inherit;cursor:pointer;font-size:18px;padding:4px}
+</style>
+<section id="costalia-access" aria-label="Acceso a Costalia"><div class="access-card"><h1>Costalia</h1><p>Costos y precios para tu negocio</p><p id="costalia-access-message" role="status" aria-live="polite">Verificando acceso…</p><form id="costalia-login"><label for="access-email">Correo electrónico</label><input id="access-email" name="email" type="email" autocomplete="username" required><label for="access-password">Contraseña</label><input id="access-password" name="password" type="password" autocomplete="current-password" required><button type="submit">Ingresar</button></form><button id="costalia-retry" hidden>Volver a verificar</button><button id="costalia-exit" hidden>Cerrar sesión</button><noscript>Activa JavaScript para utilizar Costalia.</noscript></div></section>
 
-<div class="phone-container">
+
+<div class="phone-container" inert>
     <header>
         <div class="header-left">
             <div class="logo-text">Aral<span>Costos</span></div>
             <div class="tagline">Tu Taller de Precisión</div>
         </div>
-        <button style="background:none; border:none; font-size:1.1rem; cursor:pointer;" onclick="toggleTheme()">🌙</button>
+        <button id="costalia-logout" type="button" title="Cerrar sesión" aria-label="Cerrar sesión">↪</button><button style="background:none; border:none; font-size:1.1rem; cursor:pointer;" onclick="toggleTheme()">🌙</button>
     </header>
 
     <main id="tab-costear">
@@ -618,12 +630,17 @@
 }
 </script>
     <script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./service-worker.js")
-        .then(() => console.log("Aral Costos lista para funcionar offline"))
-        .catch((error) => console.log("Error registrando service worker:", error));
-    });
+  // Retirar solamente el service worker de Costalia de este ámbito.
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    const scope = new URL('./', location.href).href;
+    navigator.serviceWorker.getRegistration(scope).then(async reg => {
+      if (reg && reg.scope === scope && [reg.active,reg.waiting,reg.installing].some(w => w && w.scriptURL === new URL('./service-worker.js', location.href).href)) {
+        await reg.unregister();
+      }
+      if ('caches' in window) {
+        for (const key of await caches.keys()) if (key === 'costalia-v2.4-local') await caches.delete(key);
+      }
+    }).catch(console.warn);
   }
 </script>
 <script src="./v2-fixes.js"></script>
@@ -700,5 +717,22 @@
 #listaCargosVenta>div {padding:7px!important;margin-bottom:6px!important}
 @media(max-width:380px){#tab-costear .mat-row>div:first-child{grid-column:1/-1}#tab-costear .mat-qty{grid-column:2}#tab-costear .mat-head,#tab-costear .mat-row{grid-template-columns:minmax(0,1fr) 166px minmax(40px,auto) 22px!important}}
 </style>
+<style id="costalia-v25-mobile">
+.phone-container > header {flex-shrink:0;}
+.phone-container > main {min-height:0; flex:1 1 0; padding-bottom:12px!important;}
+.phone-container > .bottom-nav {position:relative; inset:auto; flex:0 0 auto; min-height:64px; height:auto; padding:6px 0 max(6px, env(safe-area-inset-bottom));}
+.costalia-header-actions {display:flex;align-items:center;gap:7px;flex-shrink:0;}
+.costalia-header-actions .aral-calc-btn {position:static; width:36px;height:36px;box-shadow:none;gap:2px;grid-template-columns:repeat(2,10px);grid-template-rows:repeat(2,10px);}
+.costalia-header-actions .aral-calc-btn span {width:10px;height:10px;font-size:9px;}
+.phone-container > .aral-calc-panel {top:64px;bottom:auto;max-height:calc(100% - 130px);overflow:auto;}
+@media(max-width:600px){
+ html,body{height:100%;overflow:hidden;}
+ body{padding:0;min-height:0;height:100vh;height:100dvh;}
+ .phone-container{height:100%;max-width:none;border-radius:0;box-shadow:none;}
+ .phone-container > header{padding:8px 12px;}
+ .phone-container > .bottom-nav{min-height:58px;}
+}
+</style>
+<script src="./costalia-access.js"></script>
 </body>
 </html>

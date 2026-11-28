@@ -190,7 +190,12 @@
     </div>
   `;
 
-  phone.appendChild(calcBtn);
+  if (headerButton && headerButton.parentElement) {
+    const actions = document.createElement('div');
+    actions.className = 'costalia-header-actions';
+    headerButton.before(actions);
+    actions.append(calcBtn, headerButton);
+  } else { phone.appendChild(calcBtn); }
   phone.appendChild(panel);
 
   let actual = '0';
