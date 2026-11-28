@@ -8,12 +8,13 @@
   let cargos = [];
 
   const card = document.createElement('div');
-  card.className = 'card';
+  card.className = 'card costalia-cargos';
   card.innerHTML = `
-    <div class="section-title">🧾 Impuestos y cargos <span style="font-size:.75rem;font-weight:500;color:var(--texto-secundario);">Opcional</span></div>
+    <details id="costaliaPanelCargos"><summary>Impuestos y cargos <span class="cargo-resumen">Opcional</span></summary>
     <div class="backup-note">Agrega solo los cargos que correspondan a tu venta, por ejemplo impuesto, comisión de plataforma o pasarela de pago.</div>
     <div id="listaCargosVenta"></div>
     <button type="button" class="btn-main btn-secondary" id="btnAgregarCargoVenta">+ Agregar impuesto o cargo</button>
+    </details>
   `;
   resultadoCard.parentElement.insertBefore(card, resultadoCard);
 
@@ -64,7 +65,7 @@
             <option value="fijo" ${cargo.tipo === 'fijo' ? 'selected' : ''}>Monto fijo</option>
           </select>
           <div style="position:relative;min-width:0;">
-            <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-weight:600;color:var(--texto-secundario);pointer-events:none;">${cargo.tipo === 'fijo' ? sym : '%'}</span>
+            <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-weight:400;color:var(--texto-secundario);pointer-events:none;">${cargo.tipo === 'fijo' ? sym : '%'}</span>
             <input style="padding-left:${cargo.tipo === 'fijo' ? '42px' : '34px'};" aria-label="Valor del cargo" type="number" min="0" step="any" value="${cargo.valor || ''}" data-cargo-index="${i}" data-cargo-campo="valor">
           </div>
         </div>
@@ -74,7 +75,8 @@
           <option value="descontar" ${cargo.tratamiento === 'descontar' ? 'selected' : ''}>Descontar de mi precio actual</option>
         </select>
       </div>
-    `).join('') || '<i>No has agregado impuestos ni cargos.</i>';
+    `).join('');
+    card.querySelector('.cargo-resumen').textContent = cargos.length ? `${cargos.length} ${cargos.length === 1 ? 'cargo' : 'cargos'}` : 'Opcional';
   }
 
   lista.addEventListener('input', event => {

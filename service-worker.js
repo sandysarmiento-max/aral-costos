@@ -1,4 +1,4 @@
-const CACHE_NAME = "costalia-v8";
+const CACHE_NAME = "costalia-v2.4-local";
 
 const FILES_TO_CACHE = [
   "./",

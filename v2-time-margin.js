@@ -274,7 +274,7 @@
   });
 
   const etiquetaHoras = grupoHoras.querySelector('label');
-  if (etiquetaHoras) etiquetaHoras.textContent = 'Tiempo dedicado';
+  if (etiquetaHoras) etiquetaHoras.textContent = 'Tiempo dedicado (horas)';
 
   // Pago por hora: solo entrada manual, con la moneda visible.
   valorHora.type = 'number';

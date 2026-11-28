@@ -350,7 +350,7 @@
 
     <main id="tab-costear">
         <div class="card" style="padding: 10px 15px; display:flex; justify-content:space-between; align-items:center;">
-            <label style="margin:0;">Moneda Actual:</label>
+            <label style="margin:0;">Moneda:</label>
             <select id="currency" onchange="calcularPrecio()" style="width:auto; padding:4px 8px;">
     <option value="S/." data-symbol="S/.">PEN (S/.) - Sol Peruano</option>
     <option value="$" data-symbol="$">MXN ($) - Peso Mexicano</option>
@@ -373,7 +373,7 @@
         </div>
 
         <div class="card">
-            <div class="section-title">⏳ Tiempo y Margen</div>
+            <div class="section-title">Mano de obra y ganancia</div>
             <div class="input-group">
                 <label for="horas">Horas dedicadas a este proyecto</label>
                 <div class="slider-container">
@@ -395,7 +395,7 @@
         </div>
 
         <div class="card">
-            <div class="section-title">📦 Empaque del producto</div>
+            <div class="section-title">Empaque</div>
             <div class="backup-note">Agrega cada empaque utilizado; sus montos se suman al costo del producto.</div>
             <div id="listaEmpaques"></div>
             <button type="button" class="btn-main btn-secondary" onclick="agregarEmpaque()">+ Agregar empaque</button>
@@ -412,10 +412,10 @@
 
     <main id="tab-despensa" style="display: none;">
         <div class="card">
-            <div class="section-title">📦 Mi Despensa de Insumos</div>
+            <details id="costaliaNuevoInsumo"><summary>Nuevo insumo</summary><div class="costalia-form-body">
             <div class="input-group">
                 <label>Nombre del Insumo</label>
-                <input type="text" id="despensaNombre" placeholder="Ej: Cartón Gris, Vinil, Hojas">
+                <input type="text" id="despensaNombre" placeholder="Ej.: harina, tela, cartón">
             </div>
             <div class="flex-inputs">
                 <div style="flex:1;"><label>Cantidad comprada</label><input type="number" id="despensaCantidadPaquete" min="0" step="any"></div>
@@ -423,10 +423,10 @@
             </div>
             <div class="input-group" id="despensaUnidadOtraWrap" style="display:none"><label>Especifica la unidad</label><input id="despensaUnidadOtra" type="text" placeholder="Ej: docena"></div>
             <div class="input-group"><label>Costo total de compra</label><input type="number" id="despensaCostoPaquete" min="0" step="any"></div>
-            <button class="btn-main" style="margin-top:12px;" onclick="guardarEnDespensaGlobal()">💾 Guardar en Almacén</button>
+            <button class="btn-main" style="margin-top:12px;" onclick="guardarEnDespensaGlobal()">Guardar insumo</button></div></details>
         </div>
         <div class="card">
-            <div class="section-title">Banco de Materiales Registrados</div>
+            <div class="section-title">Mis insumos</div>
             <div id="listaDespensaGlobal"></div>
         </div>
     </main>
@@ -529,7 +529,7 @@
     function actualizarUnidadPersonalizada(selectId,inputId){document.getElementById(inputId).parentElement.style.display=document.getElementById(selectId).value==='otro'?'block':'none';}
     function unidadDesdeCampos(selectId,inputId){const u=document.getElementById(selectId).value;return u==='otro'?`otro:${document.getElementById(inputId).value.trim()}`:u;}
     function unidadTexto(u){return String(u||'unidad').startsWith('otro:')?String(u).slice(5):u;}
-    function guardarEnDespensaGlobal(){const nombre=document.getElementById('despensaNombre').value.trim(),costo=numeroSeguro(valorInput('despensaCostoPaquete'),NaN),cant=numeroSeguro(valorInput('despensaCantidadPaquete'),NaN),unidad=unidadDesdeCampos('despensaUnidadCompra','despensaUnidadOtra');if(!nombre||!Number.isFinite(costo)||costo<=0||!Number.isFinite(cant)||cant<=0||(unidad==='otro:'||unidad==='otro'))return showToast("Completa nombre, cantidad, unidad y costo con valores válidos");despensaGlobal.push({nombre,costoPaquete:costo,cantidadPaquete:cant,unidadCompra:unidad,costoUnitario:costo/cant});guardarDatosLocales();renderizarDespensaGlobal();['despensaNombre','despensaCostoPaquete','despensaCantidadPaquete','despensaUnidadOtra'].forEach(id=>document.getElementById(id).value='');document.getElementById('despensaUnidadCompra').value='unidad';actualizarUnidadPersonalizada('despensaUnidadCompra','despensaUnidadOtra');showToast("Insumo guardado");}
+    function guardarEnDespensaGlobal(){const nombre=document.getElementById('despensaNombre').value.trim(),costo=numeroSeguro(valorInput('despensaCostoPaquete'),NaN),cant=numeroSeguro(valorInput('despensaCantidadPaquete'),NaN),unidad=unidadDesdeCampos('despensaUnidadCompra','despensaUnidadOtra');if(!nombre||!Number.isFinite(costo)||costo<=0||!Number.isFinite(cant)||cant<=0||(unidad==='otro:'||unidad==='otro'))return showToast("Completa nombre, cantidad, unidad y costo con valores válidos");despensaGlobal.push({nombre,costoPaquete:costo,cantidadPaquete:cant,unidadCompra:unidad,costoUnitario:costo/cant});guardarDatosLocales();renderizarDespensaGlobal();['despensaNombre','despensaCostoPaquete','despensaCantidadPaquete','despensaUnidadOtra'].forEach(id=>document.getElementById(id).value='');document.getElementById('despensaUnidadCompra').value='unidad';actualizarUnidadPersonalizada('despensaUnidadCompra','despensaUnidadOtra');document.getElementById("costaliaNuevoInsumo").open=false;showToast("Insumo guardado");}
     function renderizarDespensaGlobal(){document.getElementById('listaDespensaGlobal').innerHTML=despensaGlobal.map((item,i)=>`<div class="item-row"><div><b>${escaparHtml(item.nombre)}</b><br><small>Compra: ${item.cantidadPaquete} ${escaparHtml(unidadTexto(item.unidadCompra))} — ${Number(item.costoPaquete).toFixed(2)}</small></div><span><b>${Number(item.costoUnitario).toFixed(4)} / ${escaparHtml(unidadTexto(item.unidadCompra))}</b><button class="btn-delete" onclick="eliminarDeDespensa(${i})">❌</button></span></div>`).join('')||"<i>Aún no tienes insumos guardados.</i>";}
     function eliminarDeDespensa(i){despensaGlobal.splice(i,1);guardarDatosLocales();renderizarDespensaGlobal();}
     function abrirModalCatalogo(){if(!despensaGlobal.length)return showToast("Primero guarda materiales en tu despensa.");document.getElementById('modalCantidadInsumo').style.display='flex';document.getElementById('modalInsumoTexto').innerHTML=`<select id="selectInsumoModal" onchange="prepararUnidadUsada()">${despensaGlobal.map((x,i)=>`<option value="${i}">${escaparHtml(x.nombre)} (${x.costoUnitario.toFixed(4)} / ${escaparHtml(unidadTexto(x.unidadCompra))})</option>`).join('')}</select>`;document.getElementById('cantidadUnidadesUsadas').value=1;prepararUnidadUsada();}
@@ -643,5 +643,62 @@
 <script src="./v2-backup-modal.js"></script>
 <script src="./v2-currencies.js"></script>
 <script src="./v2-time-margin.js"></script>
+<style>
+#tab-despensa .card,#tab-productos .card{padding:10px 11px!important;margin-bottom:8px!important}
+#tab-despensa .section-title,#tab-productos .section-title{font-size:.88rem!important;font-weight:500!important;margin-bottom:7px!important}
+#costaliaNuevoInsumo summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:32px;font-size:.85rem;font-weight:500;color:var(--texto-principal)}
+#costaliaNuevoInsumo summary::-webkit-details-marker{display:none}
+#costaliaNuevoInsumo summary::after{content:'+';font-size:1.2rem;font-weight:400}
+#costaliaNuevoInsumo[open] summary::after{content:'−'}
+.costalia-form-body{padding-top:7px}.costalia-form-body .input-group{margin-bottom:7px!important}.costalia-form-body label{font-weight:400!important}
+#listaDespensaGlobal .despensa-row-v2{grid-template-columns:minmax(0,1fr) minmax(80px,auto) 32px!important;gap:6px!important;padding:5px 7px!important;margin:0 0 4px!important;border-radius:6px!important;line-height:1.2}
+#listaDespensaGlobal .item-row b{font-size:.78rem!important;font-weight:500!important;overflow-wrap:anywhere}
+#listaDespensaGlobal .item-row small{font-size:.66rem!important;line-height:1.25}
+#listaDespensaGlobal .despensa-actions-v2{gap:0!important}
+#listaDespensaGlobal .despensa-actions-v2 button{width:32px!important;height:26px!important}
+#listaProductosGuardados{gap:5px!important}
+#listaProductosGuardados .producto-card{grid-template-columns:46px minmax(0,1fr)!important;padding:6px 7px!important;gap:7px!important;border-radius:8px!important}
+#listaProductosGuardados .producto-foto,#listaProductosGuardados .producto-foto-placeholder{width:46px!important;height:46px!important;border-radius:6px!important}
+#listaProductosGuardados .producto-card>div:last-child{grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:'nombre acciones' 'precio acciones' 'meta meta'!important;gap:2px 5px!important}
+#listaProductosGuardados .producto-card h3{font-size:.82rem!important;font-weight:500!important;overflow-wrap:anywhere}
+#listaProductosGuardados .producto-precio{font-size:.85rem!important;font-weight:500!important}
+#listaProductosGuardados .producto-meta{font-size:.65rem!important;line-height:1.2}
+#listaProductosGuardados .producto-actions{gap:1px!important;margin:0!important;flex-wrap:nowrap!important}
+#listaProductosGuardados .producto-actions button{width:30px!important;height:32px!important;padding:0!important;border:0!important;background:transparent!important}
+#listaProductosGuardados .producto-actions button span:not(.producto-action-icon){display:none!important}
+#listaProductosGuardados .producto-action-icon{display:flex;align-items:center;justify-content:center}
+#tab-productos .productos-head{margin-bottom:7px!important}
+#tab-despensa,#tab-productos{padding-bottom:64px!important}
+</style>
+<style id="costalia-v24-compact">
+#tab-costear .card {padding:10px 11px!important;margin-bottom:8px!important;border-radius:11px}
+#tab-costear .section-title {font-size:.88rem!important;font-weight:500!important;margin-bottom:7px!important;gap:5px}
+#tab-costear label {font-size:.73rem!important;font-weight:400!important;margin-bottom:3px}
+#tab-costear .input-group {margin-bottom:6px!important}
+#tab-costear .btn-main {font-size:.8rem!important;font-weight:400!important;min-height:34px!important;padding:6px 9px!important}
+#tab-costear .limpiar-proyecto-wrap {margin:0!important;flex:none}
+#tab-costear .btn-limpiar-proyecto {font-weight:400;font-size:.7rem;padding:4px 2px}
+#tab-costear input,#tab-costear select {font-weight:400!important;font-size:.8rem!important}
+#tab-costear .costalia-stepper {grid-template-columns:32px minmax(50px,1fr) 32px!important;height:36px!important}
+#tab-costear .costalia-stepper button {width:32px!important;height:36px!important;font-size:1rem!important;font-weight:400!important;color:var(--texto-secundario)}
+#tab-costear .costalia-stepper input,#tab-costear .costalia-money-input input,#tab-costear .costalia-percent-input input,#tab-costear .costalia-fijo-wrap input {height:36px!important;min-height:36px!important}
+#tab-costear .costalia-money-symbol,#tab-costear .costalia-percent-symbol,#tab-costear #simboloGananciaFija {font-size:.75rem!important;font-weight:400!important;color:var(--texto-secundario)!important}
+#tab-costear .costalia-tiempo-costo-grid,#tab-costear .costalia-profit-row {gap:8px!important}
+#tab-costear .mat-name,#tab-costear .mat-cost,#tab-costear .mat-head {font-weight:400!important}
+#tab-costear .mat-step-btn {font-weight:400!important;color:var(--texto-secundario);font-size:.8rem!important}
+#tab-costear .mat-head,#tab-costear .mat-row {grid-template-columns:minmax(0,1fr) 166px minmax(45px,auto) 22px!important;gap:4px;padding:5px 6px;min-height:0}
+#tab-costear .mat-qty span {flex:0 1 39px;max-width:39px;font-size:.64rem;overflow-wrap:anywhere;white-space:normal}
+#tab-costear .result-box {padding:9px!important}
+#tab-costear .result-box .price {font-weight:500!important;font-size:1.35rem!important}
+#tab-costear .desglose-texto b,#tab-costear .desglose-texto strong {font-weight:500!important}
+#costaliaPanelCargos summary {display:flex;align-items:center;gap:7px;cursor:pointer;list-style:none;font-size:.88rem;font-weight:500;min-height:28px}
+#costaliaPanelCargos summary::-webkit-details-marker {display:none}
+#costaliaPanelCargos summary::after {content:'+';font-size:1rem;font-weight:400}
+#costaliaPanelCargos[open] summary::after {content:'−'}
+#costaliaPanelCargos .cargo-resumen {margin-left:auto;color:var(--texto-secundario);font-weight:400;font-size:.7rem}
+#costaliaPanelCargos .backup-note {margin:5px 0 7px}
+#listaCargosVenta>div {padding:7px!important;margin-bottom:6px!important}
+@media(max-width:380px){#tab-costear .mat-row>div:first-child{grid-column:1/-1}#tab-costear .mat-qty{grid-column:2}#tab-costear .mat-head,#tab-costear .mat-row{grid-template-columns:minmax(0,1fr) 166px minmax(40px,auto) 22px!important}}
+</style>
 </body>
 </html>

@@ -13,6 +13,23 @@
     return Number.isFinite(n) ? n : respaldo;
   }
 
+  function recalcularCostoInsumoActual(item, anterior, nuevaCantidad, nuevaUnidad, nuevoCosto) {
+    const usada = Number(item.cantidadUsada);
+    let equivalente = convertirCantidad(usada, item.unidadUsada || 'unidad', nuevaUnidad);
+    if (equivalente === null && item.unidadUsada === 'gota') {
+      const gotasPorMl = Number(item.gotasPorMl);
+      if (gotasPorMl > 0) equivalente = convertirCantidad(usada / gotasPorMl, 'ml', nuevaUnidad);
+      else {
+        const costoAnteriorUnitario = Number(anterior.costoPaquete) / Number(anterior.cantidadPaquete);
+        if (costoAnteriorUnitario > 0 && ['ml','litro'].includes(anterior.unidadCompra)) {
+          equivalente = convertirCantidad(Number(item.costoFinalCalculado) / costoAnteriorUnitario, anterior.unidadCompra, nuevaUnidad);
+        }
+      }
+    }
+    return equivalente !== null && Number.isFinite(equivalente) && equivalente >= 0 && nuevaCantidad > 0
+      ? nuevoCosto * equivalente / nuevaCantidad : null;
+  }
+
   function escapar(valor) {
     return typeof escaparHtml === 'function'
       ? escaparHtml(valor)
@@ -216,15 +233,7 @@
     const nombreAnterior = String(anterior.nombre || '').trim();
     const insumoId = String(anterior.id || '');
 
-    despensaGlobal[indiceEdicion] = {
-      ...anterior,
-      nombre: nuevoNombre,
-      cantidadPaquete: nuevaCantidad,
-      unidadCompra: nuevaUnidad,
-      costoPaquete: nuevoCosto,
-      costoUnitario: nuevoCosto / nuevaCantidad
-    };
-
+    const afectados = [];
     if (Array.isArray(materialesDelProductoActual)) {
       materialesDelProductoActual.forEach(item => {
         const materialId = String(item.insumoId || '');
@@ -234,13 +243,27 @@
         const coincidePorNombre = nombreAnterior &&
           String(item.nombre || '').trim().toLowerCase() === nombreAnterior.toLowerCase() &&
           (!materialId || !idSigueExistiendo);
-
         if (coincidePorId || coincidePorNombre) {
-          if (insumoId) item.insumoId = insumoId;
-          item.nombre = nuevoNombre;
+          afectados.push({item, costo: recalcularCostoInsumoActual(item, anterior, nuevaCantidad, nuevaUnidad, nuevoCosto)});
         }
       });
     }
+    if (afectados.some(x => x.costo === null)) {
+      return showToast('No se puede convertir la unidad del material en uso. Retíralo del cálculo antes de cambiar el insumo.');
+    }
+    despensaGlobal[indiceEdicion] = {
+      ...anterior,
+      nombre: nuevoNombre,
+      cantidadPaquete: nuevaCantidad,
+      unidadCompra: nuevaUnidad,
+      costoPaquete: nuevoCosto,
+      costoUnitario: nuevoCosto / nuevaCantidad
+    };
+    afectados.forEach(({item, costo}) => {
+      if (insumoId) item.insumoId = insumoId;
+      item.nombre = nuevoNombre;
+      item.costoFinalCalculado = costo;
+    });
 
     if (nombreAnterior !== nuevoNombre && typeof window.costaliaActualizarInsumoEnProductos === 'function') {
       window.costaliaActualizarInsumoEnProductos({

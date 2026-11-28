@@ -112,6 +112,7 @@
           nombre: String(item.nombre || '').trim(),
           cantidadUsada: numeroSeguro(item.cantidadUsada, 0),
           unidadUsada: unidadNormalizada(item.unidadUsada || 'unidad'),
+          ...(Number(item.gotasPorMl) > 0 ? {gotasPorMl: Number(item.gotasPorMl)} : {}),
           costoFinalCalculado: numeroSeguro(item.costoFinalCalculado, 0)
         };
       }).filter(i => i.nombre && i.cantidadUsada > 0 && i.costoFinalCalculado >= 0);

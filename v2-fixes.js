@@ -173,6 +173,7 @@
       nombre: item.nombre,
       cantidadUsada: cant,
       unidadUsada: unidad,
+      ...(unidad === 'gota' ? {gotasPorMl: Number(document.getElementById('gotasPorMl')?.value)} : {}),
       costoFinalCalculado: item.costoPaquete * cantidadEnCompra / item.cantidadPaquete
     });
 

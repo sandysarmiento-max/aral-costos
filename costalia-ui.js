@@ -21,7 +21,7 @@
   document.head.appendChild(style);
 
   const titulo = materialesCard.querySelector('.section-title');
-  if (titulo) titulo.textContent = 'Elegir material de despensa';
+  if (titulo) titulo.textContent = 'Materiales';
 
   const botonAgregar = Array.from(materialesCard.querySelectorAll('button'))
     .find(btn => btn.textContent.includes('Agregar material') || btn.textContent.includes('Traer de mi Despensa'));
@@ -29,8 +29,9 @@
   if (!document.getElementById('btnLimpiarProyecto')) {
     const wrap = document.createElement('div');
     wrap.className = 'limpiar-proyecto-wrap';
-    wrap.innerHTML = '<button type="button" class="btn-limpiar-proyecto" id="btnLimpiarProyecto">Limpiar proyecto</button>';
-    if (botonAgregar) materialesCard.insertBefore(wrap, botonAgregar);
+    wrap.innerHTML = '<button type="button" class="btn-limpiar-proyecto" id="btnLimpiarProyecto">Limpiar cálculo</button>';
+    if (titulo) titulo.appendChild(wrap);
+    else if (botonAgregar) materialesCard.insertBefore(wrap, botonAgregar);
     else materialesCard.insertBefore(wrap, lista);
   }
 
@@ -234,19 +235,23 @@
       font-size:.78rem !important; line-height:1 !important; color:#D35A63 !important;
       display:grid !important; place-items:center !important;
     }
-    .mat-head, .mat-row { grid-template-columns:minmax(0,1fr) 116px 58px 26px !important; }
+    .mat-head, .mat-row { grid-template-columns:minmax(0,1fr) 156px 58px 24px !important; }
     .mat-qty { gap:3px !important; }
     .mat-step-btn {
-      width:27px; height:30px; min-width:27px; border:1px solid var(--borde); border-radius:7px;
+      width:22px; height:30px; min-width:22px; flex:0 0 22px; border:1px solid var(--borde); border-radius:7px;
       background:var(--bg-principal); color:var(--texto-principal); font-size:.9rem; font-weight:500;
       line-height:1; padding:0; display:grid; place-items:center; cursor:pointer; touch-action:manipulation;
     }
-    .mat-qty input { width:42px !important; min-width:42px !important; }
+    .mat-qty input { width:76px !important; min-width:76px !important; flex:0 0 76px; box-sizing:border-box; text-align:center !important; padding:3px 2px !important; appearance:textfield; -moz-appearance:textfield; font-variant-numeric:tabular-nums; }
+    .mat-qty input::-webkit-inner-spin-button, .mat-qty input::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
+    .mat-qty span { flex:0 1 25px; min-width:0; }
     .producto-action-icon { font-size:.78rem; line-height:1; }
     @media (max-width:380px) {
-      .mat-head, .mat-row { grid-template-columns:minmax(0,1fr) 108px 54px 24px !important; }
-      .mat-step-btn { width:25px; min-width:25px; }
-      .mat-qty input { width:38px !important; min-width:38px !important; }
+      .mat-head, .mat-row { grid-template-columns:minmax(0,1fr) 156px 54px 24px !important; }
+      .mat-row > div:first-child { grid-column:1 / -1; }
+      .mat-qty { grid-column:2; }
+      .mat-head > span:first-child { grid-column:1; }
+    
     }
   `;
   document.head.appendChild(style);
@@ -296,7 +301,9 @@
       const config = textos[btn.dataset.action];
       if (!config) return;
       const [icono, texto] = config;
-      btn.innerHTML = `<span class="producto-action-icon" aria-hidden="true">${icono}</span><span>${texto}</span>`;
+      const paths = {edit:'<path d="m14 5 5 5M4 20l4-1 12-12-4-4L4 15z"/>',duplicate:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 5V4H4v12h1"/>',delete:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 10v7M14 10v7"/>'};
+      btn.innerHTML = `<span class="producto-action-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${paths[btn.dataset.action]}</svg></span>`;
+      btn.setAttribute('aria-label', texto);
       btn.title = texto;
     });
   }

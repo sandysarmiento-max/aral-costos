@@ -675,7 +675,7 @@
           <div>
             <h3>${escapar(prod.nombre)}</h3>
             <div class="producto-precio">${resumen.simbolo} ${resumen.precio.toFixed(2)}</div>
-            <div class="producto-meta">Precio actual · ${nInsumos} ${nInsumos === 1 ? 'insumo' : 'insumos'}</div>
+            <div class="producto-meta">Precio sugerido actualizado · ${nInsumos} ${nInsumos === 1 ? 'insumo' : 'insumos'}</div>
             <div class="producto-actions">
               <button type="button" data-action="edit" data-id="${escapar(prod.id)}" onclick="window.costaliaEditarProducto && window.costaliaEditarProducto('${escapar(prod.id)}'); return false;" aria-label="Editar ${escapar(prod.nombre)}" title="Editar">✏️</button>
               <button type="button" data-action="duplicate" data-id="${escapar(prod.id)}" aria-label="Duplicar ${escapar(prod.nombre)}" title="Duplicar">⧉</button>
