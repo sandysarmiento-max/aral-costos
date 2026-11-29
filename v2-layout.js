@@ -18,7 +18,7 @@
         </div>
         <button class="btn-delete" onclick="eliminarFila(empaquesProducto,${i})" style="margin-left:0;justify-self:center;">❌</button>
       </div>
-    `).join('') || '<i>Aún no agregas empaques.</i>';
+    `).join('');
   };
 
   renderizarEmpaques();
